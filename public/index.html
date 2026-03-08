@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login/Register Modal -->
+    <div id="authModal" class="modal active">
+        <div class="modal-content">
+            <h2>Welcome to Social Media</h2>
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="showTab('login')">Login</button>
+                <button class="tab-btn" onclick="showTab('register')">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <input type="text" id="loginUsername" placeholder="Username" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form">
+                <input type="text" id="registerUsername" placeholder="Username" required>
+                <input type="email" id="registerEmail" placeholder="Email" required>
+                <input type="password" id="registerPassword" placeholder="Password" required>
+                <button type="submit">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="hidden">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1>Social Media</h1>
+                <div class="user-info">
+                    <span id="currentUser"></span>
+                    <button onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav>
+            <button onclick="showSection('feed')">Feed</button>
+            <button onclick="showSection('explore')">Explore</button>
+            <button onclick="showSection('profile')">My Profile</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Feed Section -->
+            <section id="feed" class="section active">
+                <div class="create-post">
+                    <textarea id="postContent" placeholder="What's on your mind?"></textarea>
+                    <button onclick="createPost()">Post</button>
+                </div>
+                <div id="feedPosts" class="posts-container"></div>
+            </section>
+
+            <!-- Explore Section -->
+            <section id="explore" class="section">
+                <h2>Explore Users</h2>
+                <div id="usersList" class="users-container"></div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile" class="section">
+                <div id="profileHeader" class="profile-header">
+                    <div class="profile-avatar">
+                        <div class="avatar-placeholder">U</div>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="profileUsername">Username</h2>
+                        <p id="profileBio">Bio</p>
+                        <div class="profile-stats">
+                            <span id="postCount">0 posts</span>
+                            <span id="followerCount">0 followers</span>
+                            <span id="followingCount">0 following</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button onclick="editProfile()">Edit Profile</button>
+                </div>
+                <div id="profilePosts" class="posts-container"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <h3>Edit Profile</h3>
+            <form id="editProfileForm">
+                <input type="text" id="editBio" placeholder="Bio">
+                <input type="text" id="editAvatar" placeholder="Avatar URL">
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    
+                    <button type="button" onclick="closeEditProfile()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
