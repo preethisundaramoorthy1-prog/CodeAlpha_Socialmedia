@@ -433,3 +433,6 @@ main {
         gap: 0.5rem;
     }
 }
+#editProfileBtn{
+display:none;
+}

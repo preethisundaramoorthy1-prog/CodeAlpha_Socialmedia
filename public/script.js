@@ -1,7 +1,7 @@
 // Global state
 let currentUser = null;
 let currentUserId = null;
-
+const API_URL = "http://localhost:3000/api/";
 // DOM Elements
 const authModal = document.getElementById('authModal');
 const app = document.getElementById('app');
@@ -12,11 +12,17 @@ const profilePostsContainer = document.getElementById('profilePosts');
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
+
     // Check if user is already logged in
     const savedUser = localStorage.getItem('currentUser');
+
     if (savedUser) {
         currentUser = JSON.parse(savedUser);
         currentUserId = currentUser.id;
+
+        // ⭐ show edit profile button
+        document.getElementById("editProfileBtn").style.display = "block";
+
         showApp();
         loadFeed();
     }
@@ -25,37 +31,46 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('loginForm').addEventListener('submit', handleLogin);
     document.getElementById('registerForm').addEventListener('submit', handleRegister);
     document.getElementById('editProfileForm').addEventListener('submit', handleEditProfile);
+
+    document.getElementById("cancelEditBtn").addEventListener("click", closeEditProfile);
+    document.getElementById("editProfileBtn").addEventListener("click", openEditProfile);
+
 });
 
 // Authentication Functions
 async function handleLogin(e) {
     e.preventDefault();
-    const username = document.getElementById('loginUsername').value;
-    const password = document.getElementById('loginPassword').value;
 
-    try {
-        const response = await fetch('/api/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ username, password })
-        });
+    const username = document.getElementById("loginUsername").value;
+    const password = document.getElementById("loginPassword").value;
 
-        const data = await response.json();
+    const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ username, password })
+    });
 
-        if (response.ok) {
-            currentUser = data.user;
-            currentUserId = currentUser.id;
-            localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            showApp();
-            loadFeed();
-        } else {
-            alert(data.error || 'Login failed');
-        }
-    } catch (error) {
-        console.error('Login error:', error);
-        alert('An error occurred during login');
+    const data = await response.json();
+
+    if (response.ok) {
+
+        currentUser = data.user;
+
+        // ⭐ VERY IMPORTANT
+        currentUserId = currentUser.id;
+
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+        // show edit button
+        document.getElementById("editProfileBtn").addEventListener("click", openEditProfile);
+
+        showApp();
+        loadFeed();
+
+    } else {
+        alert(data.error);
     }
 }
 
@@ -176,7 +191,7 @@ async function loadFeed() {
 
 async function createPost() {
     const content = document.getElementById('postContent').value;
-    
+
     if (!content.trim()) {
         alert('Please enter some content');
         return;
@@ -211,13 +226,13 @@ async function loadUsers() {
 
 function renderUsers(users) {
     usersListContainer.innerHTML = '';
-    
+
     users.forEach(user => {
         if (user.id === currentUserId) return; // Don't show current user
 
         const userCard = document.createElement('div');
         userCard.className = 'user-card';
-        
+
         userCard.innerHTML = `
             <div class="user-card-header">
                 <div class="avatar-placeholder">${user.username.charAt(0).toUpperCase()}</div>
@@ -233,7 +248,7 @@ function renderUsers(users) {
                 </button>
             </div>
         `;
-        
+
         usersListContainer.appendChild(userCard);
     });
 }
@@ -243,20 +258,20 @@ async function loadProfile() {
     try {
         const user = await apiCall(`/api/users/${currentUserId}`);
         const posts = await apiCall(`/api/users/${currentUserId}/posts`);
-        
+
         // Update profile header
         document.getElementById('profileUsername').textContent = user.username;
         document.getElementById('profileBio').textContent = user.bio || 'No bio yet';
         document.querySelector('.avatar-placeholder').textContent = user.username.charAt(0).toUpperCase();
-        
+
         // Update stats
         const followerCount = await apiCall(`/api/users/${currentUserId}/followers`);
         const followingCount = await apiCall(`/api/users/${currentUserId}/following`);
-        
+
         document.getElementById('postCount').textContent = `${posts.length} posts`;
         document.getElementById('followerCount').textContent = `${followerCount.follower_count} followers`;
         document.getElementById('followingCount').textContent = `${followingCount.following_count} following`;
-        
+
         // Render posts
         renderPosts(posts, profilePostsContainer);
     } catch (error) {
@@ -267,7 +282,7 @@ async function loadProfile() {
 function editProfile() {
     const modal = document.getElementById('editProfileModal');
     modal.classList.add('active');
-    
+
     // Pre-fill form
     document.getElementById('editBio').value = document.getElementById('profileBio').textContent;
 }
@@ -279,37 +294,90 @@ function closeEditProfile() {
 
 async function handleEditProfile(e) {
     e.preventDefault();
-    const bio = document.getElementById('editBio').value;
-    const avatar = document.getElementById('editAvatar').value;
+
+    if (!currentUserId) {
+        alert("User not logged in!");
+        return;
+    }
+
+    const bio = document.getElementById("editBio").value;
+    const avatar = document.getElementById("editAvatar").value;
 
     try {
-        await apiCall(`/api/users/${currentUserId}`, {
-            method: 'PUT',
+        const response = await fetch(`/api/users/${currentUserId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({ bio, avatar })
         });
 
-        closeEditProfile();
-        loadProfile();
+        const data = await response.json();
+
+        if (response.ok) {
+            alert("Profile updated successfully");
+            closeEditProfile();
+            loadProfile();
+        } else {
+            alert(data.error);
+        }
+
     } catch (error) {
-        console.error('Error updating profile:', error);
-        alert('Failed to update profile');
+        console.error("Error updating profile:", error);
+    }
+}async function handleEditProfile(e) {
+    e.preventDefault();
+
+    if (!currentUserId) {
+        alert("User not logged in!");
+        return;
+    }
+
+    const bio = document.getElementById("editBio").value;
+    const avatar = document.getElementById("editAvatar").value;
+
+    try {
+
+        const response = await fetch(`/api/users/${currentUserId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ bio, avatar })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+
+            alert("Profile updated successfully");
+
+            closeEditProfile();
+            loadProfile();
+
+        } else {
+            alert(data.error);
+        }
+
+    } catch (error) {
+        console.error("Update error:", error);
     }
 }
 
 // Post Rendering
 function renderPosts(posts, container) {
     container.innerHTML = '';
-    
+
     posts.forEach(async post => {
         const postElement = document.createElement('div');
         postElement.className = 'post';
-        
+
         // Get comments for this post
         const comments = await apiCall(`/api/posts/${post.id}/comments`);
-        
+
         // Check if user has liked this post
         const likeCount = await apiCall(`/api/posts/${post.id}/likes`);
-        
+
         postElement.innerHTML = `
             <div class="post-header">
                 <div class="avatar-placeholder">${post.username.charAt(0).toUpperCase()}</div>
@@ -338,7 +406,7 @@ function renderPosts(posts, container) {
                 <button onclick="submitComment(${post.id})" style="width: 100%;">Add Comment</button>
             </div>
         `;
-        
+
         container.appendChild(postElement);
     });
 }
@@ -346,7 +414,7 @@ function renderPosts(posts, container) {
 // Interaction Functions
 async function toggleLike(postId, button) {
     const isLiked = button.classList.contains('liked');
-    
+
     try {
         if (isLiked) {
             // Unlike
@@ -363,7 +431,7 @@ async function toggleLike(postId, button) {
             });
             button.classList.add('liked');
         }
-        
+
         // Update like count
         const likeCount = await apiCall(`/api/posts/${postId}/likes`);
         document.getElementById(`like-count-${postId}`).textContent = likeCount.like_count;
@@ -375,12 +443,12 @@ async function toggleLike(postId, button) {
 async function addComment(postId) {
     const input = document.getElementById(`comment-input-${postId}`);
     const content = input.value.trim();
-    
+
     if (!content) {
         alert('Please enter a comment');
         return;
     }
-    
+
     try {
         await apiCall(`/api/posts/${postId}/comments`, {
             method: 'POST',
@@ -389,7 +457,7 @@ async function addComment(postId) {
                 content: content
             })
         });
-        
+
         input.value = '';
         // Reload comments for this post
         const comments = await apiCall(`/api/posts/${postId}/comments`);
@@ -442,22 +510,22 @@ async function viewUserProfile(userId) {
 }
 async function saveProfile() {
 
-  const bio = document.getElementById("bio").value;
-  const avatar = document.getElementById("avatar").value;
+    const bio = document.getElementById("editBio").value;
+    const avatar = document.getElementById("editAvatar").value;
 
-  const response = await fetch(API_URL + "profile/update/", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      bio: bio,
-      avatar: avatar
-    })
-  });
+    const response = await fetch(API_URL + "profile/update/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            bio: bio,
+            avatar: avatar
+        })
+    });
 
-  const data = await response.json();
-  console.log(data);
+    const data = await response.json();
+    console.log(data);
 
-  alert("Profile Updated!");
+    alert("Profile Updated!");
 }

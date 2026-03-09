@@ -87,7 +87,8 @@
                     </div>
                 </div>
                 <div class="profile-actions">
-                    <button onclick="editProfile()">Edit Profile</button>
+                    <button id="editProfileBtn">Edit Profile</button>
+                    <button id="editProfileBtn" style="display:none;">Edit Profile</button>
                 </div>
                 <div id="profilePosts" class="posts-container"></div>
             </section>
@@ -104,7 +105,7 @@
                 <div class="modal-actions">
                     <button type="submit" class="btn btn-primary">Save</button>
                     
-                    <button type="button" onclick="closeEditProfile()">Cancel</button>
+                    <button id="cancelEditBtn">Cancel</button>
                 </div>
             </form>
         </div>
